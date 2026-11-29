@@ -44,10 +44,16 @@ const destDir = "/output";
 const destPath = path.join(destDir, "entry.png");
 
 const image = fs.readFileSync(sourcePath);
+if (image.length < 1024 || image.length > 5 * 1024 * 1024) {
+  fail(`file size is ${image.length} bytes, outside the sane 1 KB - 5 MB range`);
+}
 inspectImage(image);
 fs.mkdirSync(destDir, { recursive: true });
 fs.writeFileSync(destPath, image);
 const copied = fs.readFileSync(destPath);
+if (copied.length !== image.length) {
+  fail(`copy is ${copied.length} bytes, source is ${image.length} bytes`);
+}
 const sourceHash = sha256Hex(image);
 if (sha256Hex(copied) !== sourceHash) {
   fail("copy differs from the source file");
